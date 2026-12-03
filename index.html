@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Exam 12th</title>
+    <!-- Tailwind CSS for professional blue-and-white design -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .screen { display: none; }
+        .screen.active { display: block; }
+        /* Sidebar transition */
+        #admin-sidebar {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(-100%);
+        }
+        #admin-sidebar.open {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER / NAVBAR -->
+    <header class="bg-blue-700 text-white shadow-md relative z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div id="nav-brand-container" class="flex items-center space-x-2 cursor-pointer" onclick="navigateHome()">
+                <!-- Populated dynamically -->
+            </div>
+            <div id="nav-user-info" class="hidden flex items-center space-x-3">
+                <span id="nav-username" class="text-xs sm:text-sm font-semibold bg-blue-800 px-3 py-1 rounded-full whitespace-nowrap"></span>
+                <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center space-x-1.5 whitespace-nowrap shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ADMIN SIDEBAR (SLIDE-OUT) -->
+    <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-black/50 hidden z-50 transition-opacity" onclick="toggleAdminSidebar(false)"></div>
+    <div id="admin-sidebar" class="fixed top-0 left-0 bottom-0 w-80 bg-white shadow-2xl z-50 flex flex-col justify-between p-6 overflow-y-auto">
+        <div class="space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div class="flex items-center space-x-3">
+                    <div id="sidebar-avatar-container" class="w-12 h-12 rounded-full bg-blue-100 overflow-hidden flex items-center justify-center border-2 border-blue-500">
+                        <i class="fa-solid fa-user text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 id="sidebar-admin-name" class="font-bold text-slate-900 text-base">IT Admin</h3>
+                        <p class="text-xs text-slate-500">System Administrator</p>
+                    </div>
+                </div>
+                <button onclick="toggleAdminSidebar(false)" class="text-slate-400 hover:text-slate-600 text-xl p-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-1">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Admin Profile Actions</p>
+                <button onclick="openAdminProfileModal()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition flex items-center space-x-3">
+                    <i class="fa-solid fa-user-pen w-5"></i><span>Edit Admin Details</span>
+                </button>
+                <button onclick="openAdminNameModal()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition flex items-center space-x-3">
+                    <i class="fa-solid fa-id-badge w-5"></i><span>Change Admin Name</span>
+                </button>
+                <button onclick="openAdminPhotoModal()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition flex items-center space-x-3">
+                    <i class="fa-solid fa-camera w-5"></i><span>Change Profile Photo</span>
+                </button>
+                <button onclick="openAdminPasswordModal()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition flex items-center space-x-3">
+                    <i class="fa-solid fa-key w-5"></i><span>Change Password</span>
+                </button>
+            </div>
+
+            <div class="space-y-1 pt-4 border-t border-slate-100">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Data & System Management</p>
+                <button onclick="exportJSONBackup()" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition flex items-center space-x-3">
+                    <i class="fa-solid fa-download w-5 text-blue-600"></i><span>Export/Download Backup (JSON)</span>
+                </button>
+                <label class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition flex items-center space-x-3 cursor-pointer">
+                    <i class="fa-solid fa-upload w-5 text-green-600"></i><span>Restore Backup (JSON)</span>
+                    <input type="file" id="import-json-file" accept=".json" onchange="importJSONBackup(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-100">
+            <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-3 rounded-lg transition flex items-center justify-center space-x-2 text-sm shadow-sm">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER (SCREENS) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+        <!-- ================= 1. LOGIN SCREEN ================= -->
+        <div id="screen-login" class="screen active max-w-md mx-auto mt-10 bg-white rounded-xl shadow-lg border border-slate-100 p-8">
+            <div class="text-center mb-6">
+                <div class="inline-block p-3 bg-blue-100 text-blue-700 rounded-full mb-3">
+                    <i class="fa-solid fa-user-lock text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Sign In</h2>
+                <p class="text-sm text-slate-500">Sign in to your IT Exam 12th account</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                    <input type="text" id="login-username" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Enter username">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Enter password">
+                </div>
+                <button type="submit" id="btn-login-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition shadow-sm">
+                    Sign In
+                </button>
+            </form>
+            <div class="mt-6 text-center border-t border-slate-100 pt-4">
+                <p class="text-sm text-slate-600">Don't have a student account?</p>
+                <button onclick="switchScreen('screen-register')" class="mt-2 text-blue-600 hover:text-blue-800 font-medium text-sm py-2 px-4 rounded-lg hover:bg-blue-50 transition">
+                    Student Registration &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 2. STUDENT REGISTRATION SCREEN ================= -->
+        <div id="screen-register" class="screen max-w-lg mx-auto mt-6 bg-white rounded-xl shadow-lg border border-slate-100 p-8">
+            <div class="text-center mb-6">
+                <div class="inline-block p-3 bg-blue-100 text-blue-700 rounded-full mb-3">
+                    <i class="fa-solid fa-user-plus text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Student Registration</h2>
+                <p class="text-sm text-slate-500">Create your account for IT Exam 12th Practice</p>
+            </div>
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                        <input type="text" id="reg-name" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Rahul Sharma">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                        <input type="text" id="reg-username" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="rahul123">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input type="password" id="reg-password" required minlength="4" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Min 4 characters">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Roll Number</label>
+                        <input type="text" id="reg-roll" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="HSC-12-001">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Stream</label>
+                    <select id="reg-stream" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                        <option value="Science">Science</option>
+                        <option value="Commerce">Commerce</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                </div>
+                <button type="submit" id="btn-reg-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition shadow-sm mt-2">
+                    Complete Registration
+                </button>
+            </form>
+            <div class="mt-6 text-center border-t border-slate-100 pt-4">
+                <button onclick="switchScreen('screen-login')" class="text-blue-600 hover:text-blue-800 font-medium text-sm py-2 px-4 rounded-lg hover:bg-blue-50 transition">
+                    &larr; Back to Sign In
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 3. ADMIN DASHBOARD ================= -->
+        <div id="screen-admin-dashboard" class="screen space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Admin Control Panel</h1>
+                    <p class="text-sm text-slate-500">Manage examinations and student testing modules.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openAdminSection('students')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 shadow-sm">
+                        <i class="fa-solid fa-users"></i><span>Manage Students</span>
+                    </button>
+                    <button onclick="openAdminSection('performance')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 shadow-sm">
+                        <i class="fa-solid fa-chart-line"></i><span>Student Performance</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Card Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-1 gap-6 max-w-xl mx-auto mt-6">
+                <div onclick="openAdminSection('test-management')" class="bg-white p-8 rounded-xl shadow-sm border-2 border-slate-200 hover:border-blue-500 hover:shadow-md transition cursor-pointer flex flex-col items-center text-center space-y-4">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-1">Test Management</h3>
+                        <p class="text-sm text-slate-500">Create, publish, and manage MCQ tests and practical examinations.</p>
+                    </div>
+                    <div class="flex items-center text-blue-600 font-semibold text-sm pt-2">
+                        <span>Manage Exams</span> <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3.1 ADMIN SECTION: STUDENTS ================= -->
+        <div id="admin-sec-students" class="screen space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Registered Students Management</h2>
+                    <p class="text-sm text-slate-500">View and manage student records</p>
+                </div>
+                <button onclick="openAdminSection('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left"></i><span>Back to Dashboard</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row gap-4 justify-between">
+                    <input type="text" id="admin-search-student" oninput="filterAdminStudents()" placeholder="Search by name, username or roll number..." class="px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm w-full sm:w-80 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <select id="admin-filter-stream" onchange="filterAdminStudents()" class="px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">All Streams</option>
+                        <option value="Science">Science</option>
+                        <option value="Commerce">Commerce</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="p-3">Roll No</th>
+                                <th class="p-3">Full Name</th>
+                                <th class="p-3">Username</th>
+                                <th class="p-3">Stream</th>
+                                <th class="p-3">Registered</th>
+                                <th class="p-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-students-table" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3.2 ADMIN SECTION: TEST MANAGEMENT ================= -->
+        <div id="admin-sec-test-management" class="screen space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Test Management</h2>
+                    <p class="text-sm text-slate-500">Create and manage MCQ tests and practical examinations.</p>
+                </div>
+                <button onclick="openAdminSection('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left"></i><span>Back to Dashboard</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto mt-10">
+                <div onclick="openAdminSection('mcq-tests')" class="bg-white p-8 rounded-xl shadow-sm border-2 border-slate-200 hover:border-blue-600 hover:shadow-md transition cursor-pointer text-center space-y-4">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">MCQ Tests</h3>
+                    <p class="text-sm text-slate-500">Manage multiple-choice question test banks, publication status, and exam configurations.</p>
+                </div>
+
+                <div onclick="openAdminSection('practical-exams')" class="bg-white p-8 rounded-xl shadow-sm border-2 border-slate-200 hover:border-blue-600 hover:shadow-md transition cursor-pointer text-center space-y-4">
+                    <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Practical Exams</h3>
+                    <p class="text-sm text-slate-500">Manage practical programming examinations, evaluation criteria, and guidelines.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3.3 ADMIN SECTION: MCQ TEST MANAGEMENT ================= -->
+        <div id="admin-sec-mcq-tests" class="screen space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">MCQ Test Management</h2>
+                    <p class="text-sm text-slate-500">Create and manage MCQ tests</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openTestCreator('mcq')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>+ Create New MCQ Test</span>
+                    </button>
+                    <button onclick="openAdminSection('test-management')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                        <i class="fa-solid fa-arrow-left"></i><span>Back to Tests</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="p-3">Test Title</th>
+                                <th class="p-3">Stream & Chapter</th>
+                                <th class="p-3">Questions (Bank / Exam)</th>
+                                <th class="p-3">Total Marks</th>
+                                <th class="p-3">Duration</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-mcq-table" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3.4 ADMIN SECTION: PRACTICAL EXAM MANAGEMENT ================= -->
+        <div id="admin-sec-practical-exams" class="screen space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Practical Exam Management</h2>
+                    <p class="text-sm text-slate-500">Create and manage practical examinations</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openTestCreator('practical')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i><span>+ Create New Practical Exam</span>
+                    </button>
+                    <button onclick="openAdminSection('test-management')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                        <i class="fa-solid fa-arrow-left"></i><span>Back to Tests</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="p-3">Practical Title</th>
+                                <th class="p-3">Stream & Chapter</th>
+                                <th class="p-3">Tasks Count</th>
+                                <th class="p-3">Total Marks</th>
+                                <th class="p-3">Duration</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-practical-table" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3.5 ADMIN SECTION: STUDENT PERFORMANCE ================= -->
+        <div id="admin-sec-performance" class="screen space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Student Performance & Examination Records</h2>
+                    <p class="text-sm text-slate-500">Detailed examination attempts, scores, and analytics</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportCSVReport()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition flex items-center space-x-1.5 shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i><span>Export CSV Report</span>
+                    </button>
+                    <button onclick="openAdminSection('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                        <i class="fa-solid fa-arrow-left"></i><span>Back to Dashboard</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row gap-4 justify-between">
+                    <input type="text" id="admin-search-record" oninput="filterAdminRecords()" placeholder="Search by student name or username..." class="px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm w-full sm:w-80 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <div class="flex flex-wrap gap-2">
+                        <select id="admin-filter-stream-rec" onchange="filterAdminRecords()" class="px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="">All Streams</option>
+                            <option value="Science">Science</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Arts">Arts</option>
+                        </select>
+                        <select id="admin-filter-type" onchange="filterAdminRecords()" class="px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="">All Test Types</option>
+                            <option value="MCQ">MCQ</option>
+                            <option value="Practical">Practical</option>
+                        </select>
+                        <input type="date" id="admin-filter-date" onchange="filterAdminRecords()" class="px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="p-3">Student Name</th>
+                                <th class="p-3">Stream</th>
+                                <th class="p-3">Test Title</th>
+                                <th class="p-3">Type</th>
+                                <th class="p-3">Marks Obtained</th>
+                                <th class="p-3">Percentage</th>
+                                <th class="p-3">Date & Time</th>
+                                <th class="p-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-records-table" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 3.6 ADMIN TEST EDITOR ================= -->
+        <div id="admin-sec-test-editor" class="screen space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-xl shadow-sm border border-slate-100 gap-4">
+                <div>
+                    <h2 id="editor-main-title" class="text-xl font-bold text-slate-900">Create Test</h2>
+                    <p class="text-sm text-slate-500">Configure metadata and add questions/tasks.</p>
+                </div>
+                <button onclick="confirmLeaveTestEditor()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left"></i><span>Back to Tests</span>
+                </button>
+            </div>
+
+            <!-- Test Metadata Form -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-4">
+                <h3 class="font-bold text-slate-800 text-base border-b border-slate-100 pb-2">1. Test Details</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Test Title</label>
+                        <input type="text" id="edit-test-title" required oninput="markFormDirty()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="e.g. Chapter 3: Web Designing">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Chapter</label>
+                        <input type="text" id="edit-test-chapter" required oninput="markFormDirty()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="e.g. Chapter 3">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Stream</label>
+                        <select id="edit-test-stream" onchange="markFormDirty()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <option value="All Streams">All Streams</option>
+                            <option value="Science">Science</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Arts">Arts</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Duration (Minutes)</label>
+                        <input type="number" id="edit-test-duration" value="30" min="1" required oninput="markFormDirty()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div id="mcq-subset-container">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Questions per Examination</label>
+                        <input type="number" id="edit-test-subset" value="30" min="1" required oninput="markFormDirty()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Description / Instructions</label>
+                    <textarea id="edit-test-desc" rows="2" oninput="markFormDirty()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Provide test instructions or description..."></textarea>
+                </div>
+            </div>
+
+            <!-- Question Bank Manager -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-3 gap-3">
+                    <div>
+                        <h3 id="editor-bank-heading" class="font-bold text-slate-800 text-base">2. Question Bank Manager</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openQuestionModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plus"></i><span id="editor-add-btn-text">Add Question</span>
+                        </button>
+                        <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5 cursor-pointer">
+                            <i class="fa-solid fa-file-arrow-up"></i><span>Import CSV</span>
+                            <input type="file" id="csv-file-input" accept=".csv" onchange="handleCSVImport(event)" class="hidden">
+                        </label>
+                        <button onclick="downloadSampleCSV()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-download"></i><span>Sample CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="p-3">#</th>
+                                <th class="p-3" id="editor-th-text">Question Text</th>
+                                <th class="p-3">Details / Options</th>
+                                <th class="p-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="editor-questions-table" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Editor Action Buttons -->
+            <div class="flex flex-wrap gap-3 justify-end bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <button onclick="saveTestDraft()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-lg text-sm font-medium transition">
+                    Save as Draft
+                </button>
+                <button onclick="publishTest()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                    Publish Test
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= 4. STUDENT DASHBOARD ================= -->
+        <div id="screen-student-dashboard" class="screen space-y-6">
+            <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold" id="student-welcome-msg">Welcome, Student</h1>
+                    <p class="text-blue-100 text-sm mt-1">IT Exam 12th Information Technology Examination Portal</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="switchScreen('screen-practical')" class="flex-1 sm:flex-none bg-white text-blue-700 hover:bg-blue-50 px-4 py-2.5 rounded-lg font-semibold text-sm transition shadow-sm flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-code"></i><span>Practical Coding Area</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Available Tests -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                            <i class="fa-solid fa-clipboard-list text-blue-600 mr-2"></i> Available MCQ Tests
+                        </h3>
+                        <div id="student-tests-list" class="space-y-3">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                            <i class="fa-solid fa-laptop-code text-blue-600 mr-2"></i> Available Practical Exams
+                        </h3>
+                        <div id="student-practical-tests-list" class="space-y-3">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test History / Results -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                        <i class="fa-solid fa-clock-rotate-left text-blue-600 mr-2"></i> Test History & Results
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                    <th class="p-2.5">Test Name</th>
+                                    <th class="p-2.5">Type</th>
+                                    <th class="p-2.5">Score</th>
+                                    <th class="p-2.5">Percentage</th>
+                                    <th class="p-2.5">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-history-list" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 5. MCQ EXAMINATION SCREEN ================= -->
+        <div id="screen-exam" class="screen max-w-3xl mx-auto space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex justify-between items-center">
+                <div>
+                    <h2 id="exam-title" class="text-xl font-bold text-slate-900">Exam Title</h2>
+                    <p class="text-xs text-slate-500">IT Exam 12th Assessment</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="confirmExitExam()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-1 shadow-sm">
+                        <i class="fa-solid fa-arrow-left"></i><span>Exit Exam</span>
+                    </button>
+                    <div class="bg-blue-50 border border-blue-200 px-4 py-2 rounded-lg text-blue-800 font-mono font-bold text-lg flex items-center space-x-2">
+                        <i class="fa-solid fa-stopwatch text-blue-600"></i>
+                        <span id="exam-timer">10:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 sm:p-8 space-y-6">
+                <div id="exam-question-container" class="space-y-4">
+                    <!-- Dynamic Question Rendering -->
+                </div>
+
+                <div class="flex justify-between pt-4 border-t border-slate-100">
+                    <button onclick="prevQuestion()" id="btn-prev-q" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        &larr; Previous
+                    </button>
+                    <button onclick="nextQuestion()" id="btn-next-q" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        Next &rarr;
+                    </button>
+                    <button onclick="submitExam()" id="btn-submit-exam" class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        Submit Test
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 5.1 PRACTICAL EXAMINATION SCREEN ================= -->
+        <div id="screen-practical-exam" class="screen max-w-4xl mx-auto space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex justify-between items-center">
+                <div>
+                    <h2 id="prac-exam-title" class="text-xl font-bold text-slate-900">Practical Exam</h2>
+                    <p class="text-xs text-slate-500">IT Exam 12th Programming Assessment</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="confirmExitExam()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-1 shadow-sm">
+                        <i class="fa-solid fa-arrow-left"></i><span>Exit Exam</span>
+                    </button>
+                    <div class="bg-blue-50 border border-blue-200 px-4 py-2 rounded-lg text-blue-800 font-mono font-bold text-lg flex items-center space-x-2">
+                        <i class="fa-solid fa-stopwatch text-blue-600"></i>
+                        <span id="prac-exam-timer">30:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-6">
+                <div id="prac-task-container" class="space-y-4">
+                    <!-- Dynamic Practical Task Rendering -->
+                </div>
+
+                <div class="flex justify-between pt-4 border-t border-slate-100">
+                    <button onclick="prevPracTask()" id="btn-prev-prac" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        &larr; Previous Task
+                    </button>
+                    <button onclick="nextPracTask()" id="btn-next-prac" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        Next Task &rarr;
+                    </button>
+                    <button onclick="submitPracticalExam()" id="btn-submit-prac" class="hidden bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">
+                        Submit Practical Exam
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 6. RESULTS SCREEN ================= -->
+        <div id="screen-result" class="screen max-w-lg mx-auto bg-white rounded-xl shadow-lg border border-slate-100 p-8 text-center space-y-6">
+            <div class="inline-block p-4 bg-green-100 text-green-600 rounded-full">
+                <i class="fa-solid fa-award text-4xl"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Test Submitted Successfully!</h2>
+                <p class="text-sm text-slate-500 mt-1">Here is your performance summary</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 space-y-3">
+                <p class="text-sm text-slate-600">Your Score / Marks:</p>
+                <div id="result-score-display" class="text-4xl font-extrabold text-blue-600">0 / 0</div>
+                <p id="result-percentage" class="text-sm font-medium text-slate-700"></p>
+            </div>
+            <button onclick="returnToStudentDashboard()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition shadow-sm">
+                Return to Dashboard
+            </button>
+        </div>
+
+        <!-- ================= 7. PRACTICAL CODING INTERFACE ================= -->
+        <div id="screen-practical" class="screen space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-code text-blue-600 mr-2"></i> Practical Coding Interface (HTML/CSS/JS)
+                    </h2>
+                    <p class="text-xs text-slate-500">Practice IT web design & scripting questions locally.</p>
+                </div>
+                <button onclick="switchScreen('screen-student-dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left"></i><span>Back to Dashboard</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Editor Pane -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col h-[500px]">
+                    <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex justify-between items-center rounded-t-xl">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Source Code Editor</span>
+                        <button onclick="runCode()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
+                            <i class="fa-solid fa-play"></i><span>Run Code</span>
+                        </button>
+                    </div>
+                    <textarea id="code-input" class="w-full flex-grow p-4 font-mono text-sm bg-slate-900 text-slate-100 focus:outline-none resize-none rounded-b-xl" placeholder="Write your HTML/CSS/JS code here...">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;style&gt;
+  body { font-family: Arial; padding: 20px; background: #e0f2fe; }
+  h1 { color: #0369a1; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  <h1>HSC IT Practical Practice</h1>
+  &lt;p&gt;Maharashtra State Board Class 12&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+                </div>
+
+                <!-- Output Preview Pane -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col h-[500px]">
+                    <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 rounded-t-xl">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Live Preview Output</span>
+                    </div>
+                    <iframe id="code-output" class="w-full flex-grow bg-white rounded-b-xl border-0"></iframe>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= MODAL: ADD / EDIT QUESTION / PRACTICAL TASK ================= -->
+    <div id="modal-question" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <h3 id="modal-q-heading" class="text-xl font-bold text-slate-900">Add Item to Bank</h3>
+            <form onsubmit="handleSaveQuestion(event)" class="space-y-4">
+                <div>
+                    <label id="modal-label-text" class="block text-sm font-medium text-slate-700 mb-1">Question Text</label>
+                    <textarea id="modal-q-text" rows="2" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Enter statement or task..."></textarea>
+                </div>
+                
+                <div id="modal-options-container" class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-700">Answer Options (Select correct option)</label>
+                    <div class="flex items-center space-x-2">
+                        <input type="radio" name="modal-correct-opt" value="0" checked class="text-blue-600">
+                        <input type="text" id="modal-opt-0" required class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Option A">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="radio" name="modal-correct-opt" value="1" class="text-blue-600">
+                        <input type="text" id="modal-opt-1" required class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Option B">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="radio" name="modal-correct-opt" value="2" class="text-blue-600">
+                        <input type="text" id="modal-opt-2" required class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Option C">
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <input type="radio" name="modal-correct-opt" value="3" class="text-blue-600">
+                        <input type="text" id="modal-opt-3" required class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Option D">
+                    </div>
+                </div>
+
+                <div id="modal-practical-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Practical Instructions / Guidelines</label>
+                        <textarea id="modal-prac-instr" rows="2" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm" placeholder="Write programming instructions or code snippet guidelines..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Expected Evaluation Criteria</label>
+                        <textarea id="modal-prac-eval" rows="2" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm" placeholder="Expected output or evaluation parameters..."></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Marks</label>
+                        <input type="number" id="modal-q-marks" value="1" min="1" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Chapter</label>
+                        <input type="text" id="modal-q-chapter" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm" placeholder="Chapter 1">
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeQuestionModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: ATTEMPT REPORT DETAIL ================= -->
+    <div id="modal-attempt-detail" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold text-slate-900">Attempt Detail Report</h3>
+            <div id="attempt-detail-content" class="space-y-3 text-sm text-slate-700">
+                <!-- Populated via JS -->
+            </div>
+            <div class="flex justify-end pt-2">
+                <button onclick="closeAttemptDetailModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CSV PREVIEW / VALIDATION REPORT ================= -->
+    <div id="modal-csv-preview" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <h3 id="csv-preview-title" class="text-xl font-bold text-slate-900">CSV Import Preview & Validation</h3>
+            <div id="csv-preview-content" class="space-y-3 text-sm text-slate-700">
+                <!-- Populated via JS -->
+            </div>
+            <div class="flex justify-end space-x-3 pt-2 border-t border-slate-100">
+                <button onclick="closeCSVPreviewModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium transition">Cancel</button>
+                <button id="btn-confirm-csv-import" onclick="confirmCSVImport()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">Confirm & Import Valid Questions</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: ADMIN PROFILE EDITORS ================= -->
+    <div id="modal-admin-details" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">Edit Admin Details</h3>
+            <form onsubmit="handleSaveAdminDetails(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Admin Display Name</label>
+                    <input type="text" id="admin-edit-name" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                    <input type="text" id="admin-edit-username" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-admin-details')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm shadow-sm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-admin-password" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">Change Admin Password</h3>
+            <form onsubmit="handleSaveAdminPassword(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">New Password</label>
+                    <input type="text" id="admin-new-pass" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm" placeholder="e.g. @IT">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-admin-password')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm shadow-sm">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-admin-photo" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 class="text-xl font-bold text-slate-900">Change Profile Photo</h3>
+            <form onsubmit="handleSaveAdminPhoto(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Profile Image URL or Avatar Icon Class</label>
+                    <input type="text" id="admin-photo-url" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm" placeholder="e.g. https://images.unsplash.com/... or fa-solid fa-user-tie">
+                    <p class="text-xs text-slate-500 mt-1">Enter a valid image URL or FontAwesome icon class.</p>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-admin-photo')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-lg text-sm">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm shadow-sm">Update Photo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-10">
+        &copy; 2026 IT Exam 12th Practice Platform.
+    </footer>
+
+    <!-- FIREBASE REALTIME DATABASE SDK & APP LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            updatePassword 
+        } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            push, 
+            update, 
+            remove, 
+            child 
+        } from "https://www.gstatic.com/firebasejs/11.3.1/firebase-database.js";
+
+        // Firebase Configuration with Realtime Database URL
+        const firebaseConfig = {
+          apiKey: "AIzaSyAvchUBKfw_loQhNsthNUhoUd6yD5Xt7zw",
+          authDomain: "it-mock-test-12th.firebaseapp.com",
+          databaseURL: "https://it-mock-test-12th-default-rtdb.firebaseio.com",
+          projectId: "it-mock-test-12th",
+          storageBucket: "it-mock-test-12th.firebasestorage.app",
+          messagingSenderId: "525400087708",
+          appId: "1:525400087708:web:3aafb76830f15130132159",
+          measurementId: "G-DPTJ5ESJ4H"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Firestore-compatible helper layer for Realtime Database
+        const doc = (dbInst, path, id) => ref(db, `${path}/${id}`);
+        const collection = (dbInst, path) => ref(db, path);
+
+        async function getDoc(refPath) {
+            const snap = await get(refPath);
+            return {
+                exists: () => snap.exists(),
+                data: () => snap.val(),
+                id: snap.key
+            };
+        }
+
+        async function setDoc(refPath, data, options = {}) {
+            if (options.merge) {
+                return await update(refPath, data);
+            }
+            return await set(refPath, data);
+        }
+
+        async function addDoc(refPath, data) {
+            const newRef = push(refPath);
+            const id = newRef.key;
+            await set(newRef, { id, firestoreId: id, ...data });
+            return { id };
+        }
+
+        async function updateDoc(refPath, data) {
+            return await update(refPath, data);
+        }
+
+        async function deleteDoc(refPath) {
+            return await remove(refPath);
+        }
+
+        async function getDocs(refPath) {
+            const snap = await get(refPath);
+            const docs = [];
+            snap.forEach(childSnap => {
+                docs.push({
+                    id: childSnap.key,
+                    firestoreId: childSnap.key,
+                    ...childSnap.val()
+                });
+            });
+            return {
+                empty: docs.length === 0,
+                docs: docs.map(d => ({
+                    id: d.id,
+                    firestoreId: d.firestoreId,
+                    exists: () => true,
+                    data: () => d
+                }))
+            };
+        }
+
+        // Global Application State
+        window.currentUser = null;
+        window.activeExam = null;
+        window.currentQIndex = 0;
+        window.userAnswers = {};
+        window.examTimerInterval = null;
+        window.timeLeftSeconds = 600;
+
+        window.currentEditingType = 'mcq';
+        window.currentEditingTestId = null;
+        window.tempQuestionBank = [];
+        window.editingQuestionIndex = null;
+        window.isFormDirty = false;
+        window.pendingParsedCSVData = null;
+
+        // Load local session or check auth
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('it_exam_current_user');
+            if (savedUser) {
+                window.currentUser = JSON.parse(savedUser);
+                setupUserSessionUI();
+            }
+        });
+
+        function setupUserSessionUI() {
+            if (!window.currentUser) return;
+            document.getElementById('nav-user-info').classList.remove('hidden');
+            document.getElementById('nav-username').textContent = window.currentUser.name;
+            updateHeaderBrand();
+
+            if (window.currentUser.role === 'admin') {
+                switchScreen('screen-admin-dashboard');
+            } else {
+                switchScreen('screen-student-dashboard');
+                loadStudentDashboard();
+            }
+        }
+
+        // Expose core handlers globally
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value.trim();
+            const submitBtn = document.getElementById('btn-login-submit');
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Signing In...';
+
+                // Check if admin login (@IT / @IT)
+                if (usernameInput === '@IT' && passwordInput === '@IT') {
+                    // Check if admin credentials stored in DB, otherwise use default
+                    let adminData = {
+                        uid: 'admin_master',
+                        username: '@IT',
+                        name: 'IT Admin',
+                        role: 'admin',
+                        photo: ''
+                    };
+                    try {
+                        const adminSnap = await getDoc(doc(db, 'settings', 'admin_profile'));
+                        if (adminSnap.exists()) {
+                            adminData = { ...adminData, ...adminSnap.data() };
+                        }
+                    } catch(err) {}
+
+                    window.currentUser = adminData;
+                    localStorage.setItem('it_exam_current_user', JSON.stringify(window.currentUser));
+                    setupUserSessionUI();
+                    return;
+                }
+
+                // Student login verification from Realtime Database 'users'
+                const usersSnap = await getDocs(collection(db, 'users'));
+                const studentUser = usersSnap.docs.map(d => d.data()).find(u => u.username === usernameInput && u.password === passwordInput);
+
+                if (studentUser) {
+                    window.currentUser = studentUser;
+                    localStorage.setItem('it_exam_current_user', JSON.stringify(window.currentUser));
+                    setupUserSessionUI();
+                } else {
+                    alert('Invalid username or password! For Admin use username: @IT and password: @IT');
+                }
+            } catch (err) {
+                alert('Sign In Failed: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        };
+
+        window.handleRegister = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const stream = document.getElementById('reg-stream').value;
+            const roll = document.getElementById('reg-roll').value.trim();
+            const submitBtn = document.getElementById('btn-reg-submit');
+
+            if (username === '@IT') {
+                alert('Username "@IT" is reserved for Admin!');
+                return;
+            }
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Registering...';
+
+                const uid = 'stu_' + Date.now();
+                const studentData = {
+                    id: uid,
+                    firestoreId: uid,
+                    name,
+                    username,
+                    password,
+                    role: 'student',
+                    stream,
+                    roll,
+                    regDate: new Date().toLocaleDateString()
+                };
+
+                await setDoc(doc(db, 'users', uid), studentData);
+                window.currentUser = studentData;
+                localStorage.setItem('it_exam_current_user', JSON.stringify(window.currentUser));
+                alert('Registration successful! Welcome to IT Exam 12th.');
+                setupUserSessionUI();
+            } catch (err) {
+                alert('Registration Failed: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Complete Registration';
+            }
+        };
+
+        window.logout = function() {
+            window.currentUser = null;
+            localStorage.removeItem('it_exam_current_user');
+            document.getElementById('nav-user-info').classList.add('hidden');
+            if (window.examTimerInterval) clearInterval(window.examTimerInterval);
+            toggleAdminSidebar(false);
+            switchScreen('screen-login');
+        };
+
+        window.switchScreen = function(screenId) {
+            const protectedScreens = ['screen-admin-dashboard', 'admin-sec-students', 'admin-sec-test-management', 'admin-sec-mcq-tests', 'admin-sec-practical-exams', 'admin-sec-performance', 'admin-sec-test-editor', 'screen-student-dashboard', 'screen-exam', 'screen-practical-exam', 'screen-result', 'screen-practical'];
+            if (protectedScreens.includes(screenId) && !window.currentUser) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('screen-login').classList.add('active');
+                window.scrollTo(0, 0);
+                return;
+            }
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+            updateHeaderBrand();
+        };
+
+        window.updateHeaderBrand = async function() {
+            const brandContainer = document.getElementById('nav-brand-container');
+            if (window.currentUser && window.currentUser.role === 'admin') {
+                const adminUser = window.currentUser;
+                const photoHtml = adminUser.photo && adminUser.photo.startsWith('http') 
+                    ? `<img src="${adminUser.photo}" class="w-full h-full object-cover">` 
+                    : `<i class="fa-solid fa-user text-blue-600 text-lg"></i>`;
+
+                brandContainer.innerHTML = `
+                    <div onclick="toggleAdminSidebar(true)" class="w-10 h-10 rounded-full bg-white overflow-hidden flex items-center justify-center cursor-pointer shadow-md hover:ring-2 hover:ring-blue-300 transition mr-2">
+                        ${photoHtml}
+                    </div>
+                    <div class="flex items-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                        <span class="font-bold text-xl tracking-wide">IT Exam 12th</span>
+                    </div>
+                `;
+            } else {
+                brandContainer.innerHTML = `
+                    <div class="flex items-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                        <span class="font-bold text-xl tracking-wide">IT Exam 12th</span>
+                    </div>
+                `;
+            }
+        };
+
+        window.toggleAdminSidebar = function(open) {
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('admin-sidebar-backdrop');
+            if (open) {
+                const adminUser = window.currentUser;
+                if (adminUser) {
+                    document.getElementById('sidebar-admin-name').textContent = adminUser.name || 'IT Admin';
+                    const avatarContainer = document.getElementById('sidebar-avatar-container');
+                    if (adminUser.photo && adminUser.photo.startsWith('http')) {
+                        avatarContainer.innerHTML = `<img src="${adminUser.photo}" class="w-full h-full object-cover">`;
+                    } else {
+                        avatarContainer.innerHTML = `<i class="fa-solid fa-user text-blue-600 text-xl"></i>`;
+                    }
+                }
+                sidebar.classList.add('open');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.remove('open');
+                backdrop.classList.add('hidden');
+            }
+        };
+
+        window.navigateHome = function() {
+            if (!window.currentUser) {
+                switchScreen('screen-login');
+            } else if (window.currentUser.role === 'admin') {
+                switchScreen('screen-admin-dashboard');
+            } else {
+                switchScreen('screen-student-dashboard');
+                loadStudentDashboard();
+            }
+        };
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.remove('flex');
+            document.getElementById(modalId).classList.add('hidden');
+        };
+
+        window.openAdminNameModal = function() {
+            toggleAdminSidebar(false);
+            const adminUser = window.currentUser;
+            document.getElementById('admin-edit-name').value = adminUser.name || 'IT Admin';
+            document.getElementById('admin-edit-username').value = adminUser.username || '@IT';
+            const m = document.getElementById('modal-admin-details');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.openAdminProfileModal = function() {
+            openAdminNameModal();
+        };
+
+        window.handleSaveAdminDetails = async function(e) {
+            e.preventDefault();
+            const newName = document.getElementById('admin-edit-name').value.trim();
+            const newUsername = document.getElementById('admin-edit-username').value.trim();
+            
+            try {
+                const adminProfileRef = doc(db, 'settings', 'admin_profile');
+                await setDoc(adminProfileRef, { name: newName, username: newUsername }, { merge: true });
+                window.currentUser.name = newName;
+                window.currentUser.username = newUsername;
+                localStorage.setItem('it_exam_current_user', JSON.stringify(window.currentUser));
+                closeModal('modal-admin-details');
+                updateHeaderBrand();
+                alert('Admin details updated successfully!');
+            } catch (err) {
+                alert('Error updating admin details: ' + err.message);
+            }
+        };
+
+        window.openAdminPasswordModal = function() {
+            toggleAdminSidebar(false);
+            document.getElementById('admin-new-pass').value = '';
+            const m = document.getElementById('modal-admin-password');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.handleSaveAdminPassword = async function(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('admin-new-pass').value.trim();
+            try {
+                const adminProfileRef = doc(db, 'settings', 'admin_profile');
+                await setDoc(adminProfileRef, { password: newPass }, { merge: true });
+                closeModal('modal-admin-password');
+                alert('Admin password updated successfully! (New password: ' + newPass + ')');
+            } catch (err) {
+                alert('Error updating password: ' + err.message);
+            }
+        };
+
+        window.openAdminPhotoModal = function() {
+            toggleAdminSidebar(false);
+            document.getElementById('admin-photo-url').value = window.currentUser.photo || '';
+            const m = document.getElementById('modal-admin-photo');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.handleSaveAdminPhoto = async function(e) {
+            e.preventDefault();
+            const url = document.getElementById('admin-photo-url').value.trim();
+            try {
+                const adminProfileRef = doc(db, 'settings', 'admin_profile');
+                await setDoc(adminProfileRef, { photo: url }, { merge: true });
+                window.currentUser.photo = url;
+                localStorage.setItem('it_exam_current_user', JSON.stringify(window.currentUser));
+                closeModal('modal-admin-photo');
+                updateHeaderBrand();
+                alert('Admin profile photo updated successfully!');
+            } catch (err) {
+                alert('Error updating photo: ' + err.message);
+            }
+        };
+
+        // Export/Import JSON backup operations
+        window.exportJSONBackup = async function() {
+            toggleAdminSidebar(false);
+            try {
+                const usersSnap = await getDocs(collection(db, 'users'));
+                const testsSnap = await getDocs(collection(db, 'tests'));
+                const practicalSnap = await getDocs(collection(db, 'practicalTests'));
+                const resultsSnap = await getDocs(collection(db, 'results'));
+
+                const backupData = {
+                    users: usersSnap.docs.map(d => ({ firestoreId: d.id, ...d.data() })),
+                    tests: testsSnap.docs.map(d => ({ firestoreId: d.id, ...d.data() })),
+                    practicalTests: practicalSnap.docs.map(d => ({ firestoreId: d.id, ...d.data() })),
+                    results: resultsSnap.docs.map(d => ({ firestoreId: d.id, ...d.data() })),
+                    exportedAt: new Date().toISOString()
+                };
+
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+                const dlAnchor = document.createElement('a');
+                dlAnchor.setAttribute("href", dataStr);
+                dlAnchor.setAttribute("download", `IT_Exam_12th_RTDB_Backup_${new Date().toISOString().slice(0,10)}.json`);
+                document.body.appendChild(dlAnchor);
+                dlAnchor.click();
+                dlAnchor.remove();
+                alert('Complete database backup exported successfully as JSON!');
+            } catch (err) {
+                alert('Export backup error: ' + err.message);
+            }
+        };
+
+        window.importJSONBackup = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.tests && data.practicalTests && data.results) {
+                        for (const t of data.tests) {
+                            const docId = t.firestoreId || String(t.id || Date.now());
+                            delete t.firestoreId;
+                            await setDoc(doc(db, 'tests', docId), t);
+                        }
+                        for (const p of data.practicalTests) {
+                            const docId = p.firestoreId || String(p.id || Date.now());
+                            delete p.firestoreId;
+                            await setDoc(doc(db, 'practicalTests', docId), p);
+                        }
+                        for (const r of data.results) {
+                            const docId = r.firestoreId || String(Date.now() + Math.random());
+                            delete r.firestoreId;
+                            await setDoc(doc(db, 'results', docId), r);
+                        }
+                        alert('Backup successfully restored to Realtime Database!');
+                        location.reload();
+                    } else {
+                        alert('Invalid backup file format!');
+                    }
+                } catch (err) {
+                    alert('Error importing JSON backup: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.exportCSVReport = async function() {
+            try {
+                const snap = await getDocs(collection(db, 'results'));
+                const results = snap.docs.map(d => d.data());
+                if (!results.length) {
+                    alert('No performance records to export!');
+                    return;
+                }
+                let csv = 'Student Name,Username,Stream,Test Title,Test Type,Marks Obtained,Total Marks,Percentage,Date\n';
+                results.forEach(r => {
+                    csv += `"${r.studentName || ''}","${r.username || ''}","${r.stream || 'Science'}","${r.testTitle || ''}","${r.testType || 'MCQ'}","${r.score}","${r.total}","${r.percentage}%","${r.date}"\n`;
+                });
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const dl = document.createElement('a');
+                dl.setAttribute('href', url);
+                dl.setAttribute('download', `Student_Performance_Report_${new Date().toISOString().slice(0,10)}.csv`);
+                document.body.appendChild(dl);
+                dl.click();
+                dl.remove();
+                alert('Student performance report exported successfully as CSV!');
+            } catch (err) {
+                alert('Error exporting CSV: ' + err.message);
+            }
+        };
+
+        window.openAdminSection = async function(section) {
+            if (!window.currentUser || window.currentUser.role !== 'admin') {
+                switchScreen('screen-login');
+                return;
+            }
+            if (window.isFormDirty) {
+                if (!confirm('You have unsaved changes in the test editor. Discard changes and leave?')) {
+                    return;
+                }
+                window.isFormDirty = false;
+            }
+            if (section === 'students') {
+                switchScreen('admin-sec-students');
+                await loadAdminStudents();
+            } else if (section === 'mcq-tests') {
+                switchScreen('admin-sec-mcq-tests');
+                await loadAdminMCQTests();
+            } else if (section === 'practical-exams') {
+                switchScreen('admin-sec-practical-exams');
+                await loadAdminPracticalExams();
+            } else if (section === 'performance') {
+                switchScreen('admin-sec-performance');
+                await loadAdminRecords();
+            } else if (section === 'test-management') {
+                switchScreen('admin-sec-test-management');
+            } else if (section === 'dashboard') {
+                switchScreen('screen-admin-dashboard');
+            }
+        };
+
+        window.loadAdminStudents = async function() {
+            try {
+                const snap = await getDocs(collection(db, 'users'));
+                const users = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() })).filter(x => x.role === 'student');
+                renderAdminStudentsTable(users);
+            } catch (err) {
+                console.error("Error loading students:", err);
+            }
+        };
+
+        window.filterAdminStudents = async function() {
+            const queryText = document.getElementById('admin-search-student').value.toLowerCase();
+            const streamFilter = document.getElementById('admin-filter-stream').value;
+            try {
+                const snap = await getDocs(collection(db, 'users'));
+                let users = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() })).filter(x => x.role === 'student');
+
+                users = users.filter(s => {
+                    const matchesQuery = s.name.toLowerCase().includes(queryText) || s.username.toLowerCase().includes(queryText) || (s.roll && s.roll.toLowerCase().includes(queryText));
+                    const matchesStream = !streamFilter || s.stream === streamFilter;
+                    return matchesQuery && matchesStream;
+                });
+                renderAdminStudentsTable(users);
+            } catch (err) {
+                console.error("Error filtering students:", err);
+            }
+        };
+
+        function renderAdminStudentsTable(users) {
+            const tbody = document.getElementById('admin-students-table');
+            if (!users.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No students registered yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = users.map(s => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" onclick="viewStudentPerformanceModal('${s.username}')">
+                    <td class="p-3 font-mono text-xs">${s.roll || 'N/A'}</td>
+                    <td class="p-3 font-medium text-blue-600">${s.name} <i class="fa-solid fa-arrow-up-right-from-square text-xs ml-1"></i></td>
+                    <td class="p-3 text-slate-500">${s.username}</td>
+                    <td class="p-3"><span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-xs font-semibold">${s.stream || 'Science'}</span></td>
+                    <td class="p-3 text-xs text-slate-500">${s.regDate || '2026-01-01'}</td>
+                    <td class="p-3" onclick="event.stopPropagation()">
+                        <button onclick="deleteStudent('${s.firestoreId}')" class="text-red-500 hover:text-red-700 text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-trash mr-1"></i><span>Delete</span></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.deleteStudent = async function(firestoreId) {
+            if (confirm('Are you sure you want to delete this student record?')) {
+                try {
+                    await deleteDoc(doc(db, 'users', firestoreId));
+                    await loadAdminStudents();
+                } catch (err) {
+                    alert('Error deleting student: ' + err.message);
+                }
+            }
+        };
+
+        window.viewStudentPerformanceModal = async function(username) {
+            try {
+                const resultsSnap = await getDocs(collection(db, 'results'));
+                const results = resultsSnap.docs.map(d => d.data()).filter(r => r.username === username);
+
+                const usersSnap = await getDocs(collection(db, 'users'));
+                const studentUser = usersSnap.docs.map(d => d.data()).find(u => u.username === username);
+                let studentName = studentUser ? studentUser.name : username;
+
+                const content = document.getElementById('attempt-detail-content');
+                if (!results.length) {
+                    content.innerHTML = `<p class="text-center text-slate-500 py-4">No examination records found for ${studentName}.</p>`;
+                } else {
+                    content.innerHTML = `
+                        <h4 class="font-bold text-blue-700 border-b pb-2 mb-3">Complete Performance History: ${studentName} (${username})</h4>
+                        <div class="space-y-3 max-h-80 overflow-y-auto">
+                            ${results.map(r => `
+                                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1">
+                                    <p><strong>Test:</strong> ${r.testTitle} (${r.testType || 'MCQ'})</p>
+                                    <p><strong>Score:</strong> ${r.score} / ${r.total} (${r.percentage}%)</p>
+                                    <p><strong>Date:</strong> ${r.date}</p>
+                                    <p><strong>Time Taken:</strong> ${r.timeTaken || '10 mins'}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                const modal = document.getElementById('modal-attempt-detail');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (err) {
+                alert('Error loading performance details: ' + err.message);
+            }
+        };
+
+        window.loadAdminMCQTests = async function() {
+            try {
+                const snap = await getDocs(collection(db, 'tests'));
+                const tests = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+                const tbody = document.getElementById('admin-mcq-table');
+                if (!tests.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No MCQ tests created yet. Click "+ Create New MCQ Test" to start.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = tests.map(t => {
+                    const count = t.questions ? t.questions.length : 0;
+                    const isPublished = count >= 1 && t.published;
+                    const statusBadge = isPublished 
+                        ? `<span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">Published</span>` 
+                        : `<span class="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">Draft (${count} items)</span>`;
+                    
+                    return `
+                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="p-3 font-medium">${t.title}</td>
+                            <td class="p-3 text-xs text-slate-600">${t.stream}<br><span class="font-semibold">${t.chapter || ''}</span></td>
+                            <td class="p-3 font-semibold">${count} Bank / ${t.subsetSize || Math.min(count, 30)} Exam</td>
+                            <td class="p-3">${t.totalMarks || count} Marks</td>
+                            <td class="p-3">${t.duration} mins</td>
+                            <td class="p-3">${statusBadge}</td>
+                            <td class="p-3 space-x-3">
+                                <button onclick="editTest('mcq', '${t.firestoreId}')" class="text-blue-600 hover:text-blue-800 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+                                ${isPublished ? `<button onclick="togglePublish('mcq', '${t.firestoreId}', false)" class="text-amber-600 hover:text-amber-800 text-xs font-semibold">Unpublish</button>` : `<button onclick="togglePublish('mcq', '${t.firestoreId}', true)" class="text-green-600 hover:text-green-800 text-xs font-semibold">Publish</button>`}
+                                <button onclick="deleteTest('mcq', '${t.firestoreId}')" class="text-red-500 hover:text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Error loading MCQ tests:", err);
+            }
+        };
+
+        window.loadAdminPracticalExams = async function() {
+            try {
+                const snap = await getDocs(collection(db, 'practicalTests'));
+                const practicals = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+                const tbody = document.getElementById('admin-practical-table');
+                if (!practicals.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No practical exams created yet. Click "+ Create New Practical Exam" to start.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = practicals.map(p => {
+                    const count = p.questions ? p.questions.length : 0;
+                    const isPublished = count >= 1 && p.published;
+                    const statusBadge = isPublished 
+                        ? `<span class="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">Published</span>` 
+                        : `<span class="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">Draft (${count} tasks)</span>`;
+
+                    return `
+                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                            <td class="p-3 font-medium">${p.title}</td>
+                            <td class="p-3 text-xs text-slate-600">${p.stream}<br><span class="font-semibold">${p.chapter || ''}</span></td>
+                            <td class="p-3 font-semibold">${count} Tasks</td>
+                            <td class="p-3">${p.totalMarks || 50} Marks</td>
+                            <td class="p-3">${p.duration || 30} mins</td>
+                            <td class="p-3">${statusBadge}</td>
+                            <td class="p-3 space-x-3">
+                                <button onclick="editTest('practical', '${p.firestoreId}')" class="text-blue-600 hover:text-blue-800 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+                                ${isPublished ? `<button onclick="togglePublish('practical', '${p.firestoreId}', false)" class="text-amber-600 hover:text-amber-800 text-xs font-semibold">Unpublish</button>` : `<button onclick="togglePublish('practical', '${p.firestoreId}', true)" class="text-green-600 hover:text-green-800 text-xs font-semibold">Publish</button>`}
+                                <button onclick="deleteTest('practical', '${p.firestoreId}')" class="text-red-500 hover:text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Error loading practical exams:", err);
+            }
+        };
+
+        window.togglePublish = async function(type, firestoreId, publishState) {
+            const colName = type === 'mcq' ? 'tests' : 'practicalTests';
+            try {
+                const docRef = doc(db, colName, firestoreId);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (publishState && (!data.questions || data.questions.length < 1)) {
+                        alert('Cannot publish! Test must contain at least 1 question/task.');
+                        return;
+                    }
+                    await updateDoc(docRef, { published: publishState });
+                    if (type === 'mcq') await loadAdminMCQTests();
+                    else await loadAdminPracticalExams();
+                }
+            } catch (err) {
+                alert('Error updating publication status: ' + err.message);
+            }
+        };
+
+        window.deleteTest = async function(type, firestoreId) {
+            if (confirm('Are you sure you want to delete this test?')) {
+                const colName = type === 'mcq' ? 'tests' : 'practicalTests';
+                try {
+                    await deleteDoc(doc(db, colName, firestoreId));
+                    if (type === 'mcq') await loadAdminMCQTests();
+                    else await loadAdminPracticalExams();
+                } catch (err) {
+                    alert('Error deleting test: ' + err.message);
+                }
+            }
+        };
+
+        window.openTestCreator = function(type) {
+            window.currentEditingType = type;
+            window.currentEditingTestId = null;
+            window.tempQuestionBank = [];
+            window.isFormDirty = false;
+            
+            document.getElementById('editor-main-title').textContent = type === 'mcq' ? 'Create New MCQ Test' : 'Create New Practical Exam';
+            document.getElementById('editor-bank-heading').textContent = type === 'mcq' ? '2. Question Bank Manager' : '2. Practical Programming Tasks Manager';
+            document.getElementById('editor-add-btn-text').textContent = type === 'mcq' ? 'Add Question' : 'Add Practical Task';
+            document.getElementById('editor-th-text').textContent = type === 'mcq' ? 'Question Text' : 'Task / Programming Statement';
+
+            document.getElementById('edit-test-title').value = '';
+            document.getElementById('edit-test-chapter').value = '';
+            document.getElementById('edit-test-desc').value = '';
+            document.getElementById('edit-test-duration').value = '30';
+            document.getElementById('edit-test-subset').value = '10';
+            
+            if (type === 'practical') {
+                document.getElementById('mcq-subset-container').style.display = 'none';
+            } else {
+                document.getElementById('mcq-subset-container').style.display = 'block';
+            }
+
+            renderEditorQuestions();
+            switchScreen('admin-sec-test-editor');
+        };
+
+        window.editTest = async function(type, firestoreId) {
+            window.currentEditingType = type;
+            window.currentEditingTestId = firestoreId;
+            window.isFormDirty = false;
+            const colName = type === 'mcq' ? 'tests' : 'practicalTests';
+
+            try {
+                const docSnap = await getDoc(doc(db, colName, firestoreId));
+                if (docSnap.exists()) {
+                    const item = docSnap.data();
+                    document.getElementById('editor-main-title').textContent = type === 'mcq' ? 'Edit MCQ Test' : 'Edit Practical Exam';
+                    document.getElementById('editor-bank-heading').textContent = type === 'mcq' ? '2. Question Bank Manager' : '2. Practical Programming Tasks Manager';
+                    document.getElementById('editor-add-btn-text').textContent = type === 'mcq' ? 'Add Question' : 'Add Practical Task';
+                    document.getElementById('editor-th-text').textContent = type === 'mcq' ? 'Question Text' : 'Task / Programming Statement';
+
+                    document.getElementById('edit-test-title').value = item.title;
+                    document.getElementById('edit-test-chapter').value = item.chapter || '';
+                    document.getElementById('edit-test-stream').value = item.stream || 'All Streams';
+                    document.getElementById('edit-test-duration').value = item.duration || 30;
+                    document.getElementById('edit-test-desc').value = item.description || '';
+                    if (type === 'mcq') {
+                        document.getElementById('edit-test-subset').value = item.subsetSize || 30;
+                        document.getElementById('mcq-subset-container').style.display = 'block';
+                    } else {
+                        document.getElementById('mcq-subset-container').style.display = 'none';
+                    }
+                    window.tempQuestionBank = item.questions ? [...item.questions] : [];
+                    renderEditorQuestions();
+                    switchScreen('admin-sec-test-editor');
+                }
+            } catch (err) {
+                alert('Error loading test for editing: ' + err.message);
+            }
+        };
+
+        window.markFormDirty = function() {
+            window.isFormDirty = true;
+        };
+
+        window.confirmLeaveTestEditor = function() {
+            if (window.isFormDirty) {
+                if (!confirm('You have unsaved changes. Are you sure you want to leave without saving?')) {
+                    return;
+                }
+            }
+            window.isFormDirty = false;
+            openAdminSection(window.currentEditingType === 'mcq' ? 'mcq-tests' : 'practical-exams');
+        };
+
+        function renderEditorQuestions() {
+            const tbody = document.getElementById('editor-questions-table');
+            if (!window.tempQuestionBank.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">No items added to the bank yet. You can add manually or import via CSV.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = window.tempQuestionBank.map((q, idx) => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                    <td class="p-3 font-bold">${idx + 1}</td>
+                    <td class="p-3 font-medium">${q.text}</td>
+                    <td class="p-3 text-xs text-slate-500">
+                        ${window.currentEditingType === 'mcq' ? `Options: ${q.options ? q.options.join(' | ') : ''} <br><span class="text-green-600 font-semibold">Correct: ${q.options && q.options[q.correct] !== undefined ? q.options[q.correct] : ''}</span>` : `Instructions: ${q.instructions || 'N/A'}`}
+                    </td>
+                    <td class="p-3 space-x-3">
+                        <button onclick="editQuestionItem(${idx})" class="text-blue-600 hover:text-blue-800 text-xs font-semibold">Edit</button>
+                        <button onclick="deleteQuestionItem(${idx})" class="text-red-500 hover:text-red-700 text-xs font-semibold">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.openQuestionModal = function() {
+            window.editingQuestionIndex = null;
+            document.getElementById('modal-q-heading').textContent = window.currentEditingType === 'mcq' ? 'Add Question to Bank' : 'Add Practical Task';
+            document.getElementById('modal-label-text').textContent = window.currentEditingType === 'mcq' ? 'Question Text' : 'Programming Task / Problem Statement';
+            document.getElementById('modal-q-text').value = '';
+            document.getElementById('modal-opt-0').value = '';
+            document.getElementById('modal-opt-1').value = '';
+            document.getElementById('modal-opt-2').value = '';
+            document.getElementById('modal-opt-3').value = '';
+            document.getElementById('modal-q-marks').value = '1';
+            document.getElementById('modal-q-chapter').value = document.getElementById('edit-test-chapter').value;
+            
+            if (window.currentEditingType === 'practical') {
+                document.getElementById('modal-options-container').style.display = 'none';
+                document.getElementById('modal-practical-fields').style.display = 'block';
+                document.getElementById('modal-prac-instr').value = '';
+                document.getElementById('modal-prac-eval').value = '';
+            } else {
+                document.getElementById('modal-options-container').style.display = 'block';
+                document.getElementById('modal-practical-fields').style.display = 'none';
+            }
+
+            const modal = document.getElementById('modal-question');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeQuestionModal = function() {
+            const modal = document.getElementById('modal-question');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        };
+
+        window.editQuestionItem = function(idx) {
+            window.editingQuestionIndex = idx;
+            const q = window.tempQuestionBank[idx];
+            document.getElementById('modal-q-heading').textContent = window.currentEditingType === 'mcq' ? 'Edit Question' : 'Edit Practical Task';
+            document.getElementById('modal-label-text').textContent = window.currentEditingType === 'mcq' ? 'Question Text' : 'Programming Task / Problem Statement';
+            document.getElementById('modal-q-text').value = q.text;
+            document.getElementById('modal-q-marks').value = q.marks || 1;
+            document.getElementById('modal-q-chapter').value = q.chapter || '';
+
+            if (window.currentEditingType === 'practical') {
+                document.getElementById('modal-options-container').style.display = 'none';
+                document.getElementById('modal-practical-fields').style.display = 'block';
+                document.getElementById('modal-prac-instr').value = q.instructions || '';
+                document.getElementById('modal-prac-eval').value = q.expectedEval || '';
+            } else {
+                document.getElementById('modal-options-container').style.display = 'block';
+                document.getElementById('modal-practical-fields').style.display = 'none';
+                if (q.options) {
+                    document.getElementById('modal-opt-0').value = q.options[0] || '';
+                    document.getElementById('modal-opt-1').value = q.options[1] || '';
+                    document.getElementById('modal-opt-2').value = q.options[2] || '';
+                    document.getElementById('modal-opt-3').value = q.options[3] || '';
+                }
+                const radios = document.querySelectorAll('input[name="modal-correct-opt"]');
+                radios.forEach(r => {
+                    if (parseInt(r.value) === q.correct) r.checked = true;
+                });
+            }
+
+            const modal = document.getElementById('modal-question');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.deleteQuestionItem = function(idx) {
+            window.tempQuestionBank.splice(idx, 1);
+            markFormDirty();
+            renderEditorQuestions();
+        };
+
+        window.handleSaveQuestion = function(e) {
+            e.preventDefault();
+            const text = document.getElementById('modal-q-text').value.trim();
+            const marks = parseInt(document.getElementById('modal-q-marks').value) || 1;
+            const chapter = document.getElementById('modal-q-chapter').value.trim();
+
+            let qData = { text, marks, chapter };
+
+            if (window.currentEditingType === 'practical') {
+                qData.instructions = document.getElementById('modal-prac-instr').value.trim();
+                qData.expectedEval = document.getElementById('modal-prac-eval').value.trim();
+            } else {
+                const opt0 = document.getElementById('modal-opt-0').value.trim();
+                const opt1 = document.getElementById('modal-opt-1').value.trim();
+                const opt2 = document.getElementById('modal-opt-2').value.trim();
+                const opt3 = document.getElementById('modal-opt-3').value.trim();
+                const correct = parseInt(document.querySelector('input[name="modal-correct-opt"]:checked').value);
+                qData.options = [opt0, opt1, opt2, opt3];
+                qData.correct = correct;
+            }
+
+            if (window.editingQuestionIndex !== null) {
+                window.tempQuestionBank[window.editingQuestionIndex] = qData;
+            } else {
+                window.tempQuestionBank.push(qData);
+            }
+
+            markFormDirty();
+            closeQuestionModal();
+            renderEditorQuestions();
+        };
+
+        window.downloadSampleCSV = function() {
+            let csvContent = "";
+            let filename = "";
+            if (window.currentEditingType === 'mcq') {
+                filename = "sample_mcq_questions.csv";
+                csvContent = "question,option_a,option_b,option_c,option_d,correct_answer,chapter,marks,explanation\n" +
+                             "\"What does HTML stand for?\",\"Hyper Text Markup Language\",\"High Tech Multi Language\",\"Hyper Transfer Markup Language\",\"Home Tool Markup Language\",\"A\",\"Chapter 1\",\"1\",\"HTML stands for HyperText Markup Language.\"\n" +
+                             "\"Which tag is used for largest heading in HTML?\",\"<h6>\",\"<h1>\",\"<head>\",\"<heading>\",\"B\",\"Chapter 1\",\"1\",\"<h1> defines the most important heading.\"\n" +
+                             "\"Which CSS property controls text color?\",\"text-style\",\"font-color\",\"color\",\"text-color\",\"C\",\"Chapter 2\",\"1\",\"The color property is used to set the color of text.\"";
+            } else {
+                filename = "sample_practical_tasks.csv";
+                csvContent = "task_statement,instructions,expected_output,marks,chapter\n" +
+                             "\"Create a responsive login form in HTML and CSS\",\"Design a clean login card with email and password inputs and a submit button.\",\"Form should center on screen with blue styling and inputs having focus ring.\",\"15\",\"Chapter 3\"\n" +
+                             "\"Write JavaScript function for form validation\",\"Validate that email contains @ and password is at least 6 characters.\",\"Alert success on valid submit or error message on invalid input.\",\"10\",\"Chapter 4\"";
+            }
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const dl = document.createElement('a');
+            dl.setAttribute('href', url);
+            dl.setAttribute('download', filename);
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+        };
+
+        function parseCSVLine(text) {
+            let result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                if (char === '"') {
+                    if (inQuotes && text[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        window.handleCSVImport = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                processCSVText(text);
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        function processCSVText(csvText) {
+            const lines = csvText.split(/\r\n|\n/).filter(line => line.trim() !== '');
+            if (lines.length < 2) {
+                alert('CSV file is empty or missing header row.');
+                return;
+            }
+
+            const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9_]/g, ''));
+            let validItems = [];
+            let errors = [];
+            let seenQuestions = new Set();
+
+            for (let i = 1; i < lines.length; i++) {
+                let rowNum = i + 1;
+                let cols = parseCSVLine(lines[i]);
+                if (cols.length < headers.length) {
+                    while (cols.length < headers.length) cols.push('');
+                }
+
+                if (window.currentEditingType === 'mcq') {
+                    let qText = cols[0] || '';
+                    let optA = cols[1] || '';
+                    let optB = cols[2] || '';
+                    let optC = cols[3] || '';
+                    let optD = cols[4] || '';
+                    let rawCorrect = (cols[5] || '').toUpperCase();
+                    let chapter = cols[6] || document.getElementById('edit-test-chapter').value || 'Chapter 1';
+                    let marks = parseInt(cols[7]) || 1;
+                    let explanation = cols[8] || '';
+
+                    let rowErrors = [];
+                    if (!qText) rowErrors.push('Missing question text');
+                    if (!optA || !optB || !optC || !optD) rowErrors.push('Missing one or more options');
+
+                    let correctIndex = -1;
+                    if (rawCorrect === 'A' || rawCorrect === '0' || rawCorrect === optA.toUpperCase()) correctIndex = 0;
+                    else if (rawCorrect === 'B' || rawCorrect === '1' || rawCorrect === optB.toUpperCase()) correctIndex = 1;
+                    else if (rawCorrect === 'C' || rawCorrect === '2' || rawCorrect === optC.toUpperCase()) correctIndex = 2;
+                    else if (rawCorrect === 'D' || rawCorrect === '3' || rawCorrect === optD.toUpperCase()) correctIndex = 3;
+
+                    if (correctIndex === -1) rowErrors.push('Invalid correct answer reference');
+
+                    let normQ = qText.toLowerCase();
+                    if (seenQuestions.has(normQ)) rowErrors.push('Duplicate question');
+                    else seenQuestions.add(normQ);
+
+                    if (rowErrors.length > 0) errors.push(`Row ${rowNum}: ${rowErrors.join(', ')}`);
+                    else {
+                        validItems.push({
+                            text: qText,
+                            options: [optA, optB, optC, optD],
+                            correct: correctIndex,
+                            chapter: chapter,
+                            marks: marks,
+                            explanation: explanation
+                        });
+                    }
+                } else {
+                    let statement = cols[0] || '';
+                    let instructions = cols[1] || '';
+                    let expectedEval = cols[2] || '';
+                    let marks = parseInt(cols[3]) || 10;
+                    let chapter = cols[4] || document.getElementById('edit-test-chapter').value || 'Chapter 1';
+
+                    let rowErrors = [];
+                    if (!statement) rowErrors.push('Missing statement');
+                    if (rowErrors.length > 0) errors.push(`Row ${rowNum}: ${rowErrors.join(', ')}`);
+                    else {
+                        validItems.push({ text: statement, instructions, expectedEval, marks, chapter });
+                    }
+                }
+            }
+
+            window.pendingParsedCSVData = validItems;
+            showCSVPreviewModal(validItems, errors);
+        }
+
+        function showCSVPreviewModal(validItems, errors) {
+            const content = document.getElementById('csv-preview-content');
+            document.getElementById('csv-preview-title').textContent = `CSV Import Validation & Preview`;
+            
+            let html = `
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-center">
+                        <p class="text-2xl font-bold">${validItems.length}</p>
+                        <p class="text-xs font-semibold uppercase">Valid Items</p>
+                    </div>
+                    <div class="p-3 bg-red-50 border border-red-200 rounded-lg text-red-800 text-center">
+                        <p class="text-2xl font-bold">${errors.length}</p>
+                        <p class="text-xs font-semibold uppercase">Errors</p>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+            document.getElementById('btn-confirm-csv-import').style.display = validItems.length > 0 ? 'inline-block' : 'none';
+
+            const modal = document.getElementById('modal-csv-preview');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeCSVPreviewModal = function() {
+            const modal = document.getElementById('modal-csv-preview');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            window.pendingParsedCSVData = null;
+        };
+
+        window.confirmCSVImport = function() {
+            if (window.pendingParsedCSVData && window.pendingParsedCSVData.length > 0) {
+                window.tempQuestionBank.push(...window.pendingParsedCSVData);
+                markFormDirty();
+                renderEditorQuestions();
+                alert(`Successfully imported ${window.pendingParsedCSVData.length} items!`);
+            }
+            closeCSVPreviewModal();
+        };
+
+        window.saveTestDraft = async function() {
+            const title = document.getElementById('edit-test-title').value.trim();
+            if (!title) { alert('Please enter a Test Title.'); return; }
+            await saveTestData(false);
+            window.isFormDirty = false;
+            alert('Test saved as draft successfully!');
+            openAdminSection(window.currentEditingType === 'mcq' ? 'mcq-tests' : 'practical-exams');
+        };
+
+        window.publishTest = async function() {
+            const title = document.getElementById('edit-test-title').value.trim();
+            if (!title) { alert('Please enter a Test Title.'); return; }
+            if (window.tempQuestionBank.length < 1) { alert('Test must contain at least 1 question.'); return; }
+            await saveTestData(true);
+            window.isFormDirty = false;
+            alert('Test published successfully!');
+            openAdminSection(window.currentEditingType === 'mcq' ? 'mcq-tests' : 'practical-exams');
+        };
+
+        async function saveTestData(isPublished) {
+            const colName = window.currentEditingType === 'mcq' ? 'tests' : 'practicalTests';
+            const title = document.getElementById('edit-test-title').value.trim();
+            const chapter = document.getElementById('edit-test-chapter').value.trim();
+            const stream = document.getElementById('edit-test-stream').value;
+            const duration = parseInt(document.getElementById('edit-test-duration').value) || 30;
+            const description = document.getElementById('edit-test-desc').value.trim();
+            const subsetSize = window.currentEditingType === 'mcq' ? Math.min(parseInt(document.getElementById('edit-test-subset').value) || 30, window.tempQuestionBank.length) : window.tempQuestionBank.length;
+            const totalMarks = window.tempQuestionBank.reduce((sum, q) => sum + (q.marks || 1), 0);
+
+            const testData = {
+                title, chapter, stream, duration, description, subsetSize, totalMarks,
+                questions: [...window.tempQuestionBank],
+                published: isPublished,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (window.currentEditingTestId) {
+                await setDoc(doc(db, colName, window.currentEditingTestId), testData, { merge: true });
+            } else {
+                testData.id = Date.now();
+                await addDoc(collection(db, colName), testData);
+            }
+        }
+
+        window.loadAdminRecords = async function() {
+            try {
+                const snap = await getDocs(collection(db, 'results'));
+                const results = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+                renderAdminRecordsTable(results);
+            } catch (err) { console.error(err); }
+        };
+
+        window.filterAdminRecords = async function() {
+            const queryText = document.getElementById('admin-search-record').value.toLowerCase();
+            const typeFilter = document.getElementById('admin-filter-type').value;
+            const streamFilter = document.getElementById('admin-filter-stream-rec').value;
+            const dateFilter = document.getElementById('admin-filter-date').value;
+
+            try {
+                const snap = await getDocs(collection(db, 'results'));
+                let results = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+
+                results = results.filter(r => {
+                    const matchesQuery = (r.studentName && r.studentName.toLowerCase().includes(queryText)) || (r.testTitle && r.testTitle.toLowerCase().includes(queryText));
+                    const matchesType = !typeFilter || r.testType === typeFilter;
+                    const matchesStream = !streamFilter || r.stream === streamFilter;
+                    const matchesDate = !dateFilter || (r.date && r.date.includes(dateFilter));
+                    return matchesQuery && matchesType && matchesStream && matchesDate;
+                });
+                renderAdminRecordsTable(results);
+            } catch (err) { console.error(err); }
+        };
+
+        function renderAdminRecordsTable(results) {
+            const tbody = document.getElementById('admin-records-table');
+            if (!results.length) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No examination records available yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = results.map((r) => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                    <td class="p-3 font-medium">${r.studentName || 'N/A'}<br><span class="text-xs text-slate-400">${r.username || ''}</span></td>
+                    <td class="p-3"><span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-xs font-semibold">${r.stream || 'Science'}</span></td>
+                    <td class="p-3">${r.testTitle}</td>
+                    <td class="p-3"><span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">${r.testType || 'MCQ'}</span></td>
+                    <td class="p-3 font-bold text-blue-600">${r.score} / ${r.total}</td>
+                    <td class="p-3">${r.percentage}%</td>
+                    <td class="p-3 text-xs text-slate-500">${r.date}</td>
+                    <td class="p-3 space-x-2 whitespace-nowrap">
+                        <button onclick="viewAttemptDetailById('${r.firestoreId}')" class="text-blue-600 hover:text-blue-800 text-xs font-semibold"><i class="fa-solid fa-eye mr-1"></i>View</button>
+                        <button onclick="deletePerformanceRecord('${r.firestoreId}')" class="text-red-500 hover:text-red-700 text-xs font-semibold"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.deletePerformanceRecord = async function(firestoreId) {
+            if (confirm('Delete this record?')) {
+                try {
+                    await deleteDoc(doc(db, 'results', firestoreId));
+                    await loadAdminRecords();
+                } catch (err) { alert(err.message); }
+            }
+        };
+
+        window.viewAttemptDetailById = async function(firestoreId) {
+            try {
+                const docSnap = await getDoc(doc(db, 'results', firestoreId));
+                if (!docSnap.exists()) return;
+                const r = docSnap.data();
+                document.getElementById('attempt-detail-content').innerHTML = `
+                    <p><strong>Student:</strong> ${r.studentName} (${r.username})</p>
+                    <p><strong>Test:</strong> ${r.testTitle} (${r.testType || 'MCQ'})</p>
+                    <p><strong>Score:</strong> ${r.score} / ${r.total} (${r.percentage}%)</p>
+                    <p><strong>Date:</strong> ${r.date}</p>
+                `;
+                const modal = document.getElementById('modal-attempt-detail');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (err) { alert(err.message); }
+        };
+
+        window.closeAttemptDetailModal = function() {
+            const modal = document.getElementById('modal-attempt-detail');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        };
+
+        window.loadStudentDashboard = async function() {
+            if (!window.currentUser || window.currentUser.role === 'admin') {
+                switchScreen('screen-login');
+                return;
+            }
+            document.getElementById('student-welcome-msg').textContent = `Welcome, ${window.currentUser.name}`;
+
+            try {
+                const testsSnap = await getDocs(collection(db, 'tests'));
+                const tests = testsSnap.docs.map(d => ({ firestoreId: d.id, ...d.data() })).filter(t => t.published);
+                document.getElementById('student-tests-list').innerHTML = tests.length ? tests.map(t => `
+                    <div class="border border-slate-200 rounded-lg p-4 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-slate-800">${t.title}</h4>
+                            <p class="text-xs text-slate-500">${t.chapter || ''}</p>
+                        </div>
+                        <button onclick="startExam('${t.firestoreId}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold">Start Test</button>
+                    </div>
+                `).join('') : `<p class="text-sm text-slate-400">No published MCQ tests available.</p>`;
+
+                const pracSnap = await getDocs(collection(db, 'practicalTests'));
+                const practicalTests = pracSnap.docs.map(d => ({ firestoreId: d.id, ...d.data() })).filter(p => p.published);
+                document.getElementById('student-practical-tests-list').innerHTML = practicalTests.length ? practicalTests.map(p => `
+                    <div class="border border-slate-200 rounded-lg p-4 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-slate-800">${p.title}</h4>
+                        </div>
+                        <button onclick="startPracticalExam('${p.firestoreId}')" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-lg text-sm font-semibold">Start Practical</button>
+                    </div>
+                `).join('') : `<p class="text-sm text-slate-400">No published practical exams available.</p>`;
+
+                const resultsSnap = await getDocs(collection(db, 'results'));
+                const results = resultsSnap.docs.map(d => d.data()).filter(r => r.username === window.currentUser.username);
+                document.getElementById('student-history-list').innerHTML = results.length ? results.map(r => `
+                    <tr class="border-b border-slate-100 text-sm">
+                        <td class="p-2.5 font-medium">${r.testTitle}</td>
+                        <td class="p-2.5">${r.testType || 'MCQ'}</td>
+                        <td class="p-2.5 font-bold text-blue-600">${r.score} / ${r.total}</td>
+                        <td class="p-2.5">${r.percentage}%</td>
+                        <td class="p-2.5 text-xs text-slate-500">${r.date}</td>
+                    </tr>
+                `).join('') : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No test history yet.</td></tr>`;
+            } catch (err) { console.error(err); }
+        };
+
+        window.startExam = async function(firestoreId) {
+            try {
+                const docSnap = await getDoc(doc(db, 'tests', firestoreId));
+                if (!docSnap.exists()) return;
+                const test = docSnap.data();
+                window.activeExam = {
+                    id: firestoreId,
+                    title: test.title,
+                    duration: test.duration || 10,
+                    questions: test.questions,
+                    type: 'MCQ'
+                };
+                window.currentQIndex = 0;
+                window.userAnswers = {};
+                document.getElementById('exam-title').textContent = window.activeExam.title;
+                switchScreen('screen-exam');
+                renderQuestion();
+            } catch (err) { alert(err.message); }
+        };
+
+        window.confirmExitExam = function() {
+            if (confirm('Are you sure you want to exit?')) {
+                switchScreen('screen-student-dashboard');
+                loadStudentDashboard();
+            }
+        };
+
+        window.renderQuestion = function() {
+            const q = window.activeExam.questions[window.currentQIndex];
+            document.getElementById('exam-question-container').innerHTML = `
+                <div class="text-xs font-semibold text-blue-600 uppercase">Question ${window.currentQIndex + 1} of ${window.activeExam.questions.length}</div>
+                <h3 class="text-lg font-bold text-slate-900">${q.text}</h3>
+                <div class="space-y-3 pt-2">
+                    ${q.options.map((opt, idx) => `
+                        <label class="flex items-center space-x-3 p-3.5 rounded-lg border border-slate-200 hover:bg-blue-50 cursor-pointer">
+                            <input type="radio" name="exam-option" value="${idx}" ${window.userAnswers[window.currentQIndex] === idx ? 'checked' : ''} onchange="selectOption(${idx})" class="text-blue-600">
+                            <span class="text-sm text-slate-700 font-medium">${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('btn-prev-q').style.display = window.currentQIndex === 0 ? 'none' : 'block';
+            if (window.currentQIndex === window.activeExam.questions.length - 1) {
+                document.getElementById('btn-next-q').style.display = 'none';
+                document.getElementById('btn-submit-exam').style.display = 'block';
+            } else {
+                document.getElementById('btn-next-q').style.display = 'block';
+                document.getElementById('btn-submit-exam').style.display = 'none';
+            }
+        };
+
+        window.selectOption = function(idx) {
+            window.userAnswers[window.currentQIndex] = idx;
+        };
+
+        window.prevQuestion = function() {
+            if (window.currentQIndex > 0) { window.currentQIndex--; renderQuestion(); }
+        };
+
+        window.nextQuestion = function() {
+            if (window.currentQIndex < window.activeExam.questions.length - 1) { window.currentQIndex++; renderQuestion(); }
+        };
+
+        window.submitExam = async function() {
+            let score = 0;
+            window.activeExam.questions.forEach((q, idx) => {
+                if (window.userAnswers[idx] === q.correct) score++;
+            });
+            const total = window.activeExam.questions.length;
+            const percentage = Math.round((score / total) * 100);
+
+            try {
+                await addDoc(collection(db, 'results'), {
+                    username: window.currentUser.username,
+                    studentName: window.currentUser.name,
+                    stream: window.currentUser.stream || 'Science',
+                    testTitle: window.activeExam.title,
+                    testType: 'MCQ',
+                    score, total, percentage,
+                    date: new Date().toLocaleString()
+                });
+                document.getElementById('result-score-display').textContent = `${score} / ${total}`;
+                document.getElementById('result-percentage').textContent = `Percentage: ${percentage}%`;
+                switchScreen('screen-result');
+            } catch (err) { alert(err.message); }
+        };
+
+        window.startPracticalExam = async function(firestoreId) {
+            try {
+                const docSnap = await getDoc(doc(db, 'practicalTests', firestoreId));
+                if (!docSnap.exists()) return;
+                window.activePracExam = { title: docSnap.data().title, questions: docSnap.data().questions, totalMarks: docSnap.data().totalMarks || 50 };
+                window.currentPracIndex = 0;
+                window.pracSubmissions = {};
+                document.getElementById('prac-exam-title').textContent = window.activePracExam.title;
+                switchScreen('screen-practical-exam');
+                renderPracticalTask();
+            } catch (err) { alert(err.message); }
+        };
+
+        window.renderPracticalTask = function() {
+            const task = window.activePracExam.questions[window.currentPracIndex];
+            document.getElementById('prac-task-container').innerHTML = `
+                <h3 class="text-lg font-bold text-slate-900">${task.text}</h3>
+                <textarea id="prac-code-input" rows="8" oninput="window.pracSubmissions[window.currentPracIndex] = this.value" class="w-full p-4 font-mono text-sm bg-slate-900 text-slate-100 rounded-lg" placeholder="Write code...">${window.pracSubmissions[window.currentPracIndex] || ''}</textarea>
+            `;
+            document.getElementById('btn-prev-prac').style.display = window.currentPracIndex === 0 ? 'none' : 'block';
+            if (window.currentPracIndex === window.activePracExam.questions.length - 1) {
+                document.getElementById('btn-next-prac').style.display = 'none';
+                document.getElementById('btn-submit-prac').style.display = 'block';
+            } else {
+                document.getElementById('btn-next-prac').style.display = 'block';
+                document.getElementById('btn-submit-prac').style.display = 'none';
+            }
+        };
+
+        window.prevPracTask = function() { if (window.currentPracIndex > 0) { window.currentPracIndex--; renderPracticalTask(); } };
+        window.nextPracTask = function() { if (window.currentPracIndex < window.activePracExam.questions.length - 1) { window.currentPracIndex++; renderPracticalTask(); } };
+
+        window.submitPracticalExam = async function() {
+            try {
+                await addDoc(collection(db, 'results'), {
+                    username: window.currentUser.username,
+                    studentName: window.currentUser.name,
+                    testTitle: window.activePracExam.title,
+                    testType: 'Practical',
+                    score: window.activePracExam.totalMarks,
+                    total: window.activePracExam.totalMarks,
+                    percentage: 100,
+                    date: new Date().toLocaleString()
+                });
+                document.getElementById('result-score-display').textContent = `${window.activePracExam.totalMarks} / ${window.activePracExam.totalMarks} Marks`;
+                document.getElementById('result-percentage').textContent = `Percentage: 100%`;
+                switchScreen('screen-result');
+            } catch (err) { alert(err.message); }
+        };
+
+        window.returnToStudentDashboard = function() {
+            switchScreen('screen-student-dashboard');
+            loadStudentDashboard();
+        };
+
+        window.runCode = function() {
+            const code = document.getElementById('code-input').value;
+            const iframe = document.getElementById('code-output');
+            const docFrame = iframe.contentDocument || iframe.contentWindow.document;
+            docFrame.open();
+            docFrame.write(code);
+            docFrame.close();
+        };
+        window.runCode();
+    </script>
+</body>
+</html>
